@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>National Team Success Timeline</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9fbfd;
+      margin: 20px;
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: bold;
+      color: #111;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .controls {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .controls label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #222;
+    }
+    .controls select {
+      font-size: 14px;
+      padding: 4px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: white;
+    }
+    svg {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .tooltip {
+      position: absolute;
+      background: rgba(255,255,255,0.97);
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 13px;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+  <h2>National Team Success Timeline</h2>
+  <div class="controls">
+    <label>Country:
+      <select id="countrySelect"></select>
+    </label>
+    <label>Metric:
+      <select id="metricSelect">
+        <option value="win_pct">Win %</option>
+        <option value="avg_goals">Avg Goals Scored</option>
+      </select>
+    </label>
+  </div>
+  <svg id="chart" width="860" height="480"></svg>
+  <div class="tooltip" style="opacity:0;"></div>
+
+  <script>
+    const data = __DATA_JSON__;
+    const teams = __TEAMS_JSON__;
+
+    const svg = d3.select("#chart");
+    const tooltip = d3.select(".tooltip");
+    const margin = {top: 30, right: 40, bottom: 55, left: 60};
+    const width = +svg.attr("width") - margin.left - margin.right;
+    const height = +svg.attr("height") - margin.top - margin.bottom;
+    const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const countrySelect = d3.select("#countrySelect");
+    countrySelect.selectAll("option")
+      .data(teams)
+      .enter().append("option")
+      .text(d => d)
+      .attr("value", d => d);
+    countrySelect.property("value", "Brazil");
+
+    const allDecades = Array.from(new Set(data.map(d => d.decade_str))).sort();
+
+    const x = d3.scalePoint().domain(allDecades).range([0, width]).padding(0.5);
+    const y = d3.scaleLinear().range([height, 0]);
+
+    const xAxisG = g.append("g").attr("transform", `translate(0,${height})`);
+    const yAxisG = g.append("g");
+
+    g.append("text")
+      .attr("x", width / 2)
+      .attr("y", height + 44)
+      .attr("text-anchor", "middle")
+      .attr("font-size", 14)
+      .attr("font-weight", "bold")
+      .attr("fill", "#111")
+      .text("Decade");
+
+    const yTitle = g.append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("x", -height / 2)
+      .attr("y", -44)
+      .attr("text-anchor", "middle")
+      .attr("font-size", 14)
+      .attr("font-weight", "bold")
+      .attr("fill", "#111")
+      .text("Value");
+
+    const line = d3.line()
+      .x(d => x(d.decade_str))
+      .y(d => y(d.value));
+
+    const path = g.append("path")
+      .attr("fill", "none")
+      .attr("stroke", "#1f77b4")
+      .attr("stroke-width", 3);
+
+    const dots = g.append("g");
+
+    function render() {
+      const country = countrySelect.property("value");
+      const metric = d3.select("#metricSelect").property("value");
+
+      const filtered = data
+        .filter(d => d.team === country)
+        .map(d => ({ ...d, value: +d[metric] }))
+        .sort((a, b) => a.decade_str.localeCompare(b.decade_str));
+
+      const yMax = d3.max(filtered, d => d.value) || 1;
+      y.domain([0, yMax * 1.1]);
+
+      xAxisG.transition().duration(400).call(d3.axisBottom(x));
+      xAxisG.selectAll("text").style("font-size", "12px");
+
+      yAxisG.transition().duration(400).call(d3.axisLeft(y));
+      yAxisG.selectAll("text").style("font-size", "12px");
+
+      path.datum(filtered)
+        .transition().duration(400)
+        .attr("d", line);
+
+      const circles = dots.selectAll("circle").data(filtered, d => d.decade_str);
+
+      circles.exit().transition().duration(200).attr("r", 0).remove();
+
+      circles.enter().append("circle")
+        .attr("r", 0)
+        .attr("fill", "#1f77b4")
+        .attr("stroke", "white")
+        .attr("stroke-width", 1.5)
+        .attr("cx", d => x(d.decade_str))
+        .attr("cy", d => y(d.value))
+        .on("mousemove", function(event, d) {
+          tooltip.style("opacity", 1)
+            .html(
+              `<strong>${d.decade_str}</strong><br>` +
+              `Matches Played: ${d.matches}<br>` +
+              `Win %: ${d.win_pct}<br>` +
+              `Avg Goals Scored: ${d.avg_goals}`
+            )
+            .style("left", (event.pageX + 14) + "px")
+            .style("top", (event.pageY - 28) + "px");
+        })
+        .on("mouseout", function() {
+          tooltip.style("opacity", 0);
+        })
+        .transition().duration(400)
+        .attr("r", 5);
+
+      circles
+        .on("mousemove", function(event, d) {
+          tooltip.style("opacity", 1)
+            .html(
+              `<strong>${d.decade_str}</strong><br>` +
+              `Matches Played: ${d.matches}<br>` +
+              `Win %: ${d.win_pct}<br>` +
+              `Avg Goals Scored: ${d.avg_goals}`
+            )
+            .style("left", (event.pageX + 14) + "px")
+            .style("top", (event.pageY - 28) + "px");
+        })
+        .on("mouseout", function() {
+          tooltip.style("opacity", 0);
+        })
+        .transition().duration(400)
+        .attr("cx", d => x(d.decade_str))
+        .attr("cy", d => y(d.value))
+        .attr("r", 5);
+    }
+
+    d3.selectAll("#countrySelect, #metricSelect").on("change", render);
+    render();
+  </script>
+</body>
+</html>

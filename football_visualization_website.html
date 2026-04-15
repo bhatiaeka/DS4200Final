@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>International Football Match Patterns</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #162033;
+      --muted: #5a6780;
+      --line: #dbe3f0;
+      --accent: #214c9b;
+      --accent-soft: #eaf1ff;
+      --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef3fb 0%, var(--bg) 220px);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 56px 0 28px;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 4vw, 50px);
+      line-height: 1.08;
+    }
+
+    .lead {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 18px;
+      margin: 0 0 22px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .mini-card {
+      background: #f9fbff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .mini-card span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(245, 247, 251, 0.88);
+      border-bottom: 1px solid rgba(219, 227, 240, 0.9);
+    }
+
+    .nav-inner {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--accent);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 14px;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 26px 0 54px;
+    }
+
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .viz-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .viz-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .viz-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.15;
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #d7e4ff;
+    }
+
+    .viz-copy {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .viz-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .note-box {
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .note-box strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    iframe {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      display: block;
+    }
+
+    .h-short { height: 640px; }
+    .h-medium { height: 720px; }
+    .h-tall { height: 820px; }
+
+    .summary {
+      margin-top: 34px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 0 40px;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .viz-copy {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card,
+      .viz-card {
+        padding: 18px;
+      }
+
+      .h-short, .h-medium, .h-tall {
+        height: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-card">
+        <div class="eyebrow">DS4200 Project Website</div>
+        <h1>Performance Patterns and Outcome Drivers in International Football Matches</h1>
+        <p class="lead">
+          This website presents eight interactive visualizations built from historical international football match data.
+          Together, they move from broad summaries of national success to deeper views of home advantage,
+          tournament volatility, host-country patterns, team play style, and upset frequency over time.
+        </p>
+
+        <p style="color: var(--muted); font-size: 16px; margin: 0 0 14px;">
+          International football results have been tracked officially since the 1870s, providing a rich historical
+          record of how teams perform across decades, tournaments, and countries. This project asks a focused question:
+          what contextual and competitive factors are associated with match outcomes? We investigate whether home
+          advantage, tournament format, venue neutrality, and scoring patterns correlate with wins, draws, and losses
+          over more than a century of play. The analysis moves from broad national rankings to decade-level trends,
+          venue comparisons, geographic hosting patterns, team play-style profiles, and measures of competitive balance.
+        </p>
+
+        <p style="color: var(--muted); font-size: 16px; margin: 0 0 14px;">
+          <strong style="color: var(--text);">Dataset.</strong>
+          We use the <em>International Football Results (1872&ndash;2023)</em> dataset available on
+          <a href="https://www.kaggle.com/datasets/martj42/international-football-results-from-1872-to-2017" style="color: var(--accent);">Kaggle</a>.
+          It contains over 47,000 international men&rsquo;s football matches recorded as a CSV file.
+          Each row represents one match with nine primary attributes: <code>date</code>, <code>home_team</code>,
+          <code>away_team</code>, <code>home_score</code>, <code>away_score</code>, <code>tournament</code>,
+          <code>city</code>, <code>country</code>, and <code>neutral</code>. From these we derive additional
+          features including decade, goal difference, total goals, match outcome, and tournament group.
+        </p>
+
+        <p style="color: var(--muted); font-size: 15px; margin: 0 0 18px;">
+          <strong style="color: var(--text);">References.</strong>
+          &ensp;<a href="https://www.mdpi.com/2076-3417/15/4/2242" style="color: var(--accent);">Chac&oacute;n-Fern&aacute;ndez et al. (2025) &mdash; Home Advantage in Football</a>
+          &ensp;|&ensp;
+          <a href="https://pubmed.ncbi.nlm.nih.gov/26190577/" style="color: var(--accent);">Liu, Hopkins &amp; G&oacute;mez-M.-A. (2016) &mdash; Match Events and Match Outcomes</a>
+        </p>
+
+        <div class="hero-grid">
+          <div class="mini-card"><strong>Dataset scope</strong><span>International match records from 1872 onward</span></div>
+          <div class="mini-card"><strong>Main topic</strong><span>Outcome drivers, competitiveness, and long-term trends</span></div>
+          <div class="mini-card"><strong>Interaction types</strong><span>Filters, sliders, hover tooltips, and legend selection</span></div>
+          <div class="mini-card"><strong>Goal</strong><span>Show how context shapes match outcomes across eras</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a href="#top-winning">Top Winning Nations</a>
+      <a href="#team-timeline">Team Timeline</a>
+      <a href="#home-advantage">Home Advantage</a>
+      <a href="#neutral-venue">Neutral Venue Impact</a>
+      <a href="#host-landscape">Host Landscape</a>
+      <a href="#volatility">Match Volatility</a>
+      <a href="#team-style">Team Style Map</a>
+      <a href="#upsets">Upset Index</a>
+      <a href="#summary">Summary</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="section" id="top-winning">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Top Winning Nations</h2>
+          <div class="tag">Altair · Ranking View</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This bar chart ranks national teams by total historical wins. It gives a quick overview of long-run success
+            and helps establish the overall competitive hierarchy before moving into more detailed visualizations.
+          </p>
+          <div class="note-box">
+            <strong>Why it matters</strong>
+            It highlights which teams have sustained success over long periods and creates a baseline for comparing later charts.
+          </div>
+        </div>
+        <iframe class="h-short" src="first_visualization.html" title="Top Winning Nations"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="team-timeline">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>National Team Success Timeline</h2>
+          <div class="tag">D3 · Interactive Line Chart</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This line chart tracks a single country's performance decade by decade.
+            Select a nation from the dropdown to see how its win rate or scoring output
+            has risen and fallen over history, revealing golden generations and long-term trends.
+          </p>
+          <div class="note-box">
+            <strong>What to look for</strong>
+            Switch between Win % and Avg Goals Scored to compare whether offensive output
+            tracks with overall success for your chosen team.
+          </div>
+        </div>
+        <iframe class="h-short" src="national_team_timeline_d3.html" title="National Team Success Timeline"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="home-advantage">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Home Advantage Explorer</h2>
+          <div class="tag">Altair · Interactive Bar Chart</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This chart compares the share of home wins, away wins, and draws while letting the viewer filter by decade,
+            tournament, and venue type. It is designed to test whether playing at home still gives a measurable advantage.
+          </p>
+          <div class="note-box">
+            <strong>What to look for</strong>
+            Compare neutral and non-neutral matches to see whether the home edge weakens when the venue context is removed.
+          </div>
+        </div>
+        <iframe class="h-medium" src="second_visualzation.html" title="Home Advantage Explorer"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="neutral-venue">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Neutral Venue Impact Analysis</h2>
+          <div class="tag">Altair · Grouped Bar Chart</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This grouped bar chart places neutral and non-neutral match outcomes side by side,
+            making it easy to see whether home advantage shrinks or disappears when the venue is neutral.
+            Filter by tournament type and decade to explore how context shapes the effect.
+          </p>
+          <div class="note-box">
+            <strong>What to look for</strong>
+            Compare the blue (non-neutral) and orange (neutral) bars for Home Win — a large
+            drop in home win share at neutral venues signals that venue context drives much of
+            the home advantage.
+          </div>
+        </div>
+        <iframe class="h-short" src="neutral_venue_impact.html" title="Neutral Venue Impact"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="host-landscape">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Host Landscape Map</h2>
+          <div class="tag">D3 · Geographic View</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This world map shows how host countries differ in match volume, scoring, draw rate, and neutral-site use.
+            It adds a geographic layer to the project by showing where matches are played and how hosting patterns vary.
+          </p>
+          <div class="note-box">
+            <strong>Why it matters</strong>
+            Hosting is not just about location. It is tied to match intensity, scoring environment, and the structure of competitions.
+          </div>
+        </div>
+        <iframe class="h-tall" src="host_landscape_map_embedded.html" title="Host Landscape Map"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="volatility">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Match Volatility Timeline</h2>
+          <div class="tag">Altair · Time Series</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This multi-line chart tracks how chaotic matches are across decades and tournament groups. The volatility score
+            combines total goals and goal difference, helping show whether football has become tighter or more open over time.
+          </p>
+          <div class="note-box">
+            <strong>What to look for</strong>
+            Use the legend to isolate specific tournament types and compare how match intensity changes across eras.
+          </div>
+        </div>
+        <iframe class="h-short" src="match_volatility_timeline.html" title="Match Volatility Timeline"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="team-style">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Team Style Map: Attack vs Defense Profiles</h2>
+          <div class="tag">Altair · Scatter Plot</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This scatter plot places teams based on average goals scored and average goals conceded, with point size showing win rate.
+            It helps compare national styles, revealing which teams are strong defensively, aggressive in attack, or balanced.
+          </p>
+          <div class="note-box">
+            <strong>Why it matters</strong>
+            It moves from overall outcomes to team identity, showing how different performance profiles relate to success.
+          </div>
+        </div>
+        <iframe class="h-short" src="team_style_map.html" title="Team Style Map"></iframe>
+      </div>
+    </section>
+
+    <section class="section" id="upsets">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Upset Index Heatmap</h2>
+          <div class="tag">Altair · Heatmap</div>
+        </div>
+        <div class="viz-copy">
+          <p>
+            This heatmap shows the percentage of underdog wins by decade and tournament type. It is useful for studying competitive balance
+            and seeing when football has been more predictable versus more open to surprising results.
+          </p>
+          <div class="note-box">
+            <strong>What to look for</strong>
+            Darker cells indicate environments where upsets happen more often, which can signal parity or tournament volatility.
+          </div>
+        </div>
+        <iframe class="h-short" src="upset_index_heatmap.html" title="Upset Index Heatmap"></iframe>
+      </div>
+    </section>
+
+    <section class="section summary" id="summary">
+      <div class="viz-card">
+        <div class="viz-head">
+          <h2>Project Summary</h2>
+          <div class="tag">Takeaways</div>
+        </div>
+        <p style="color: var(--muted); margin-top: 0; font-size: 16px;">
+          Across these views, the project suggests that international football outcomes are shaped by more than raw team strength.
+          Venue context, tournament format, historical era, and team style all help explain why some matches are predictable while others are volatile.
+          The visual flow of the website is meant to move from general dominance patterns to more specific explanations of how and why results differ.
+        </p>
+
+        <div class="summary-grid">
+          <div class="mini-card">
+            <strong>Takeaway 1</strong>
+            <span>Historical success is concentrated, but not fixed. Team strength shifts across eras and competitions.</span>
+          </div>
+          <div class="mini-card">
+            <strong>Takeaway 2</strong>
+            <span>Home advantage and host context still matter, especially when venue conditions are not neutral.</span>
+          </div>
+          <div class="mini-card">
+            <strong>Takeaway 3</strong>
+            <span>Match volatility and upset frequency reveal that some tournaments are much less predictable than others.</span>
+          </div>
+          <div class="mini-card">
+            <strong>Future direction</strong>
+            <span>Later work could add team rankings, manager eras, or player-level data for stronger causal explanations.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="wrap footer">
+    Built as a simple single-page project site for presenting interactive football visualizations.
+  </div>
+</body>
+</html>
